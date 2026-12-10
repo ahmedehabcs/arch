@@ -20,9 +20,11 @@ export interface BankEvent {
 export class Banks {
   private modes = Object.fromEntries(bankIds.map(id => [id, 'online'])) as Record<BankId, BankMode>;
   private events: Collection<BankEvent>;
+  private pendingWrites?: Set<Promise<unknown>>;
 
-  constructor(events: Collection<BankEvent>) {
+  constructor(events: Collection<BankEvent>, trackWrites = false) {
     this.events = events;
+    if (trackWrites) this.pendingWrites = new Set();
   }
 
   list() {
@@ -43,7 +45,13 @@ export class Banks {
 
     const outcome = mode === 'timeout-no-charge' ? 'no-charge' :
       mode === 'timeout-unknown' ? 'unknown' : 'charged';
-    await this.events.insertOne({ ...attempt, bank, outcome, at: new Date() });
+    const write = this.events.insertOne({ ...attempt, bank, outcome, at: new Date() });
+    this.pendingWrites?.add(write);
+    try {
+      await write;
+    } finally {
+      this.pendingWrites?.delete(write);
+    }
     if (mode === 'online') return 'charged';
 
     // The bank records its outcome but the caller never receives a reply.
@@ -54,6 +62,10 @@ export class Banks {
     const event = await this.events.findOne({ _id: attemptId, bank });
     // An absent record does not prove that a charge cannot still occur.
     return event?.outcome ?? 'unknown';
+  }
+
+  async drainWrites() {
+    if (this.pendingWrites) await Promise.allSettled(this.pendingWrites);
   }
 }
 

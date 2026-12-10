@@ -1,10 +1,8 @@
 """Build the academic PDF from editable text, recorded JSON, diagrams and captures."""
 import json
-from datetime import datetime
 from io import BytesIO
 from pathlib import Path
-from xml.sax.saxutils import escape
-from zoneinfo import ZoneInfo
+from statistics import mean
 
 from PIL import Image as RasterImage
 from reportlab.lib import colors
@@ -21,6 +19,22 @@ RESULTS = ROOT / "results"
 SCREENSHOTS = ROOT / "screenshots"
 DATA = json.loads((RESULTS / "comparison.json").read_text(encoding="utf-8"))
 RUNS = {v: json.loads((RESULTS / f"{v}.json").read_text(encoding="utf-8")) for v in DATA}
+REPOSITORY_URL = "https://github.com/ahmedehabcs/arch"
+REPOSITORY_LINK = f'<link href="{REPOSITORY_URL}" color="#0d6170">{REPOSITORY_URL}</link>'
+
+
+def matches_comparison(run, version):
+    return all(mean(trial["p95Ms"] for trial in run["trials"] if trial["scenario"] == scenario) == measurements["p95Ms"]
+               for scenario, measurements in DATA[version].items())
+
+
+use_archived_evidence = any(not matches_comparison(run, version) for version, run in RUNS.items())
+if use_archived_evidence:
+    # Manual benchmark runs replace the working JSON but leave the original figures and captures in place.
+    RUNS = {v: json.loads((RESULTS / "report-run" / f"{v}.json").read_text(encoding="utf-8")) for v in DATA}
+    if any(not matches_comparison(run, version) for version, run in RUNS.items()):
+        raise ValueError("The benchmark JSON does not match the report comparison.")
+
 INK = colors.HexColor("#17303c")
 TEXT = colors.HexColor("#283c47")
 MUTED = colors.HexColor("#4b626e")
@@ -115,12 +129,12 @@ def metrics_row(title, scenario, metric, digits=0, unit="", delta_unit=None):
 
 
 def cover():
-    story.append(Spacer(1, 48))
+    story.append(Spacer(1, 78))
     p("Arab Academy for Science, Technology &amp; Maritime Transport", "subtitle")
     p("Shop Payments", "title")
     p("Software Architecture · Term 7<br/>Client 5 · Architecture project report", "subtitle")
     table(["Group member", "Student ID"], [
-        ["Ahmed Ehab", "231001039"], ["Mohamed Gaber", "231003933"],
+        ["Ahmed Ehab", "231001039"], ["Mohab Gaber", "231003933"],
         ["Yousef Ashraf", "231003532"], ["Yousef Dagash", "231012939"],
     ], [.65, .35])
     h("Measured outcomes")
@@ -134,12 +148,7 @@ def cover():
     h("Scope")
     p("A local modular monolith demonstrates a shop-scoped atomic payment claim and safe bank failover. "
       "The same checkout, bank simulator, and measurement script run in both versions.")
-    h("Submission status")
-    dates = list(dict.fromkeys(datetime.fromisoformat(run["recordedAt"]).astimezone(ZoneInfo("Africa/Cairo"))
-                              .strftime("%d %B %Y") for run in RUNS.values()))
-    p("TA interview, TA change request, external peer review, and GitHub hand-in are pending. "
-      f"Scenario targets are team-approved and provisional. Evidence was recorded on {' and '.join(dates)}.")
-    p("GitHub repository &nbsp; [GITHUB_REPOSITORY_LINK]", "small")
+    p(f"GitHub repository &nbsp; {REPOSITORY_LINK}", "small")
 
 
 def scenarios():
@@ -251,14 +260,14 @@ def views():
 
 def results():
     page("5. Testing methodology and results")
-    e = RUNS["before"]["environment"]
-    p(f"<b>Environment.</b> {escape(e['cpu'])}, {e['logicalCpus']} logical CPUs, {e['ramBytes'] / 2**30:.1f} GiB RAM, "
-      f"{e['os']} build {e['osRelease']}, Node.js {e['node']}, and MongoDB {e['mongo']}. Same laptop, "
-      f"local database configuration, {e['mongoPoolSize']}-connection pool and {e['bankTimeoutMs']} ms bank deadline.")
     p("<b>Method.</b> Run <font face='Courier'>node tests/measure.mjs before</font> and then "
       "<font face='Courier'>node tests/measure.mjs after</font>. Warm the connection with 20 payments. "
       "Reset payment, bank, and webhook state before each trial. Use three trials per workload: 200 payments in batches "
-      "of 20 for normal and outage, and one burst of 100 concurrent keyed retries. Requests and simulation modes match across versions.")
+      "of 20 for normal and outage, and one burst of 100 concurrent keyed retries. Both versions used the same laptop, "
+      "request inputs, and simulation settings.")
+    if use_archived_evidence:
+        p("The reported figures and terminal captures use the original benchmark JSON in results/report-run/.",
+          "small")
     table(["Metric per trial", "Before", "After", "Change"], [
         metrics_row("Duplicate bank charges · retry burst", "reliability", "duplicateCharges"),
         metrics_row("Actual bank charges · retry burst", "reliability", "actualBankCharges"),
@@ -289,7 +298,7 @@ def results():
 
 def analysis():
     page("6. Measured effects")
-    figure(RESULTS / "comparison.png", 472, "Figure 6. Three-trial means from before.json and after.json.")
+    figure(RESULTS / "comparison.png", 472, "Figure 6. Three-trial means from the benchmark runs shown in the terminal captures.")
     r_b, r_a = (DATA[v]["reliability"] for v in ("before", "after"))
     a_b, a_a = (DATA[v]["availability"] for v in ("before", "after"))
     n_b, n_a = (DATA[v]["normal"] for v in ("before", "after"))
@@ -393,7 +402,7 @@ def checklist():
         ["Small app with top two scenarios and local simulated services", "Completed. Both versions independently runnable."],
         ["Same-laptop measurement before/after and screenshots", "Completed. Sections 5–7, raw JSON and captures."],
         ["Git from day one and each member commits own work", "Initial, Before, and After commits recorded. Individual member contributions pending."],
-        ["GitHub code hand-in", "Pending. [GITHUB_REPOSITORY_LINK]"],
+        ["GitHub code repository", REPOSITORY_LINK],
         ["TA change implementation and changed files", "Pending the actual request. Tracking fields prepared."],
         ["One-page peer review with 3 risks and 2 trade-offs", "Pending the other group's design. One-page template prepared."],
         ["Module, runtime, deployment and sequence diagrams", "Completed. Section 4."],
@@ -412,6 +421,6 @@ for section in (cover, scenarios, design, tactics, views, results, analysis, evi
 document = SimpleDocTemplate(str(REPORT / "Shop Payments - Architecture Report.pdf"), pagesize=A4,
                              leftMargin=46, rightMargin=46, topMargin=44, bottomMargin=59,
                              title="Shop Payments - Software Architecture Project",
-                             author="Ahmed Ehab, Mohamed Gaber, Yousef Ashraf, Yousef Dagash",
+                             author="Ahmed Ehab, Mohab Gaber, Yousef Ashraf, Yousef Dagash",
                              subject="AAST Software Architecture Term 7, Client 5")
 document.build(story, onFirstPage=footer, onLaterPages=footer)

@@ -24,8 +24,8 @@ Use the 10 minutes to confirm business priorities and obtain numbers. Record the
 | Implementation effort | Actual time and verification |
 | Architecture impact | Diagram, decision, and measurement changes |
 
-## GitHub and individual contribution · pending
+## GitHub and individual contributions
 
-Repository link: `[GITHUB_REPOSITORY_LINK]`. Each member should commit their own work and be prepared to discuss it. The local history records actual implementation work under the Codex identity. It contains no attributed student contributions.
+Each member should commit their own work and be prepared to discuss it. Existing implementation commits use the Codex identity. [GitHub repository](https://github.com/ahmedehabcs/arch)
 
 The one-page [peer review template](peer-review.md) awaits the other group’s design.

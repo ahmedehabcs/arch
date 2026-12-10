@@ -30,6 +30,7 @@ button:disabled, select:disabled { opacity: .6; cursor: wait; }
 button.primary { background: #0c5660; color: white; border-color: #0c5660; }
 button.primary:hover:not(:disabled) { background: #08464e; }
 .text-button { border-color: transparent; color: #0c5660; }
+.reset-button { border-color: #cba9a2; color: #8b2e28; }
 .actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 17px; }
 .feedback { font-size: 14px; margin-top: 14px; padding: 9px 11px; background: #eef5f7; border-left: 3px solid #237683; }
 [role="alert"] { color: #982f26; }

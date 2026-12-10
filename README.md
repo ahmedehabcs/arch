@@ -39,6 +39,7 @@ The defaults work without a configuration file. To override them, copy the versi
 | `MONGO_URL` | Local MongoDB URI |
 | `MONGO_DB` | `shop_payments_before` or `shop_payments_after`. Use distinct databases. |
 | `ENABLE_BENCHMARK` | `false`. Reset controls require loopback and a name ending in `_bench`. |
+| `ENABLE_TEST_RESET` | `false`. Set to `true` in a backend's local `.env` to show **Reset Test Data**. |
 | `API_URL` | Optional environment override for the Vite proxy target. |
 
 The demo accepts only simulated methods and uses no card number input. It is intended for loopback use. Use fake shop identifiers and references.
@@ -52,6 +53,12 @@ The demo accepts only simulated methods and uses no card number input. It is int
 5. Set **Shop webhooks** to slow or offline, submit a new payment, and refresh. The label shows simulated delivery time-out or unavailability separately from the payment status.
 
 An optional `reference` on `POST /api/payments` is the shop's stable idempotency key in After. Reuse it for retries with the same shop ID, amount and method. A reused key with different payment details yields HTTP 409. Requests without a reference are still accepted and have no deduplication guarantee.
+
+### Resetting a local demo
+
+Enable `ENABLE_TEST_RESET=true` in the version's backend `.env`, restart that backend, and rebuild the frontend if Express serves it. Click **Reset Test Data** in **Checkout** and confirm the database named in the dialog. Then check for **Test data reset successfully**, no transactions or webhook deliveries, zero recorded charges, and all controls back online.
+
+Use this option only with disposable local simulator data. Before accepts `shop_payments_before`, `shop_payments_before_test`, or `projectbefore`. After accepts `shop_payments_after`, `shop_payments_after_test`, or `projectafter`. The browser must use the local app address. Production and benchmark runs have the button disabled. The reset clears the selected version's payment, bank-event, and webhook collections. After's idempotency keys are stored in its payment records, so deleting those records frees the keys while retaining the unique index.
 
 ## Reproducing the evidence
 
@@ -77,4 +84,4 @@ python docs/report/build_report.py
 
 The capture command uses test-specific databases and ports 3191 and 3192. The two terminal images display the captured output of the actual runs in xterm.js. Each run also writes the same text to `results/*-stdout.txt`. The chart and comparison data are derived from the saved JSON.
 
-Read [Shop Payments — Architecture Report](docs/report/Shop%20Payments%20-%20Architecture%20Report.pdf), [the defense guide](docs/defense.md), and [the academic handoffs](docs/academic-handoffs.md). GitHub submission is pending `[GITHUB_REPOSITORY_LINK]`.
+Read [Shop Payments — Architecture Report](docs/report/Shop%20Payments%20-%20Architecture%20Report.pdf), [the defense guide](docs/defense.md), and [the academic handoffs](docs/academic-handoffs.md). The original measurements used by the report are archived under `results/report-run/`. The latest manual runs are in `results/before.json` and `results/after.json`.

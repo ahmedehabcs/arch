@@ -29,6 +29,7 @@ async function api(path, method = 'GET', body) {
 
 function App() {
   const [version, setVersion] = useState(null);
+  const [resetDatabase, setResetDatabase] = useState(null);
   const [shopId, setShopId] = useState('demo-shop');
   const [reference, setReference] = useState(newReference);
   const [amount, setAmount] = useState('150.00');
@@ -46,6 +47,7 @@ function App() {
       api('health'), api('demo/banks'), api('payments'), api('demo/charges'), api('demo/webhooks'),
     ]);
     setVersion(health.version);
+    setResetDatabase(health.testResetEnabled ? health.databaseName : null);
     setBanks(bankList);
     setPayments(history);
     setCharges(chargeCount.count);
@@ -68,6 +70,16 @@ function App() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function resetTestData() {
+    if (!window.confirm(`Clear all test payments and delivery history in ${resetDatabase}? This cannot be undone.`)) return;
+    await run(async () => {
+      const result = await api('demo/reset', 'POST', { confirmed: true });
+      setMessage(result.message);
+      setReference(newReference());
+      await refresh();
+    });
   }
 
   async function submit(copies) {
@@ -130,6 +142,8 @@ function App() {
                 <button value="repeat" disabled={busy}>Send 10 repeats</button>
                 <button type="button" className="text-button" onClick={() => setReference(newReference())}
                   disabled={busy}>New reference</button>
+                {resetDatabase && <button type="button" className="reset-button" onClick={resetTestData}
+                  disabled={busy}>Reset Test Data</button>}
               </div>
             </form>
             {(message || error) && (

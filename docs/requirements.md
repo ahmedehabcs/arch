@@ -10,7 +10,7 @@ Source: `Architecture Project - Requirements.pdf` (two pages).
 | Complete two ADD rounds with goal, decision, rejected alternative and rationale. | Completed. Report section 2. |
 | Build one small app demonstrating the top two scenarios. | Completed. Independently runnable `before/` and `after/`, documented in the README. |
 | Measure before and after on the same laptop and retain screenshots. | Completed. Both suites passed on the same laptop. See `results/`, `screenshots/` and report sections 5–7. |
-| Submit the code on GitHub. | Pending `[GITHUB_REPOSITORY_LINK]`. |
+| Submit the code on GitHub. | [Project repository](https://github.com/ahmedehabcs/arch). |
 | Simulate outside systems within the app, keep the UI simple, and use no Docker, cloud or microservices. | Completed. Simulators run in Express. See the source and deployment diagram. |
 | Use Git from day one and have every member commit their own work. | Initial, baseline and improved commits recorded. Individual contributions pending. |
 | Implement the TA change and list the files modified. | Pending the actual change request. |

@@ -9,17 +9,24 @@ import { Payments, parsePayment } from './payments.ts';
 import type { Payment } from './payments.ts';
 import { Webhooks, webhookModes } from './webhooks.ts';
 import type { WebhookEvent } from './webhooks.ts';
+import { isLocalResetRequest, validateTestReset } from './test-reset.ts';
 
 const version = 'before';
 const host = process.env.HOST ?? '127.0.0.1';
 const port = Number(process.env.PORT ?? 3101);
 const databaseName = process.env.MONGO_DB ?? 'shop_payments_before';
 const benchmarkEnabled = process.env.ENABLE_BENCHMARK === 'true';
-if (benchmarkEnabled && (!databaseName.endsWith('_bench') || !['127.0.0.1', '::1'].includes(host))) {
-  throw new Error('Benchmark controls require loopback and a database name ending in _bench');
+const mongoUrl = process.env.MONGO_URL ?? 'mongodb://127.0.0.1:27017';
+const testResetEnabled = process.env.ENABLE_TEST_RESET === 'true' &&
+  !benchmarkEnabled && process.env.NODE_ENV !== 'production';
+if (testResetEnabled) validateTestReset(version, host, databaseName, mongoUrl);
+if (benchmarkEnabled && (!databaseName.startsWith(`shop_payments_${version}_`) ||
+    !databaseName.endsWith('_bench') || !['127.0.0.1', '::1'].includes(host))) {
+  throw new Error('Benchmark controls require loopback and a benchmark database for this version');
 }
 
-const mongo = new MongoClient(process.env.MONGO_URL ?? 'mongodb://127.0.0.1:27017', {
+const mongo = new MongoClient(mongoUrl, {
+  ...(testResetEnabled ? { directConnection: true } : {}),
   monitorCommands: benchmarkEnabled,
   serverSelectionTimeoutMS: 4000,
   maxPoolSize: 50,
@@ -39,7 +46,7 @@ const db = mongo.db(databaseName);
 const records = db.collection<Payment>('payments');
 const bankEvents = db.collection<BankEvent>('bankEvents');
 const webhookEvents = db.collection<WebhookEvent>('webhooks');
-const banks = new Banks(bankEvents);
+const banks = new Banks(bankEvents, testResetEnabled);
 const webhooks = new Webhooks(webhookEvents);
 const bankTimeoutMs = 500;
 const payments = new Payments(records, banks, webhooks, bankTimeoutMs);
@@ -49,8 +56,20 @@ const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '8kb' }));
 
+let activePayments = 0;
+let resetting = false;
+if (testResetEnabled) {
+  app.use('/api', (_req, res, next) => {
+    if (resetting) {
+      res.status(409).json({ error: 'Test data reset is in progress. Try again shortly.' });
+      return;
+    }
+    next();
+  });
+}
+
 app.get('/api/health', (_req, res) => {
-  res.json({ version, databaseName, mongoVersion, bankTimeoutMs, mongoPoolSize: 50, benchmarkEnabled });
+  res.json({ version, databaseName, mongoVersion, bankTimeoutMs, mongoPoolSize: 50, benchmarkEnabled, testResetEnabled });
 });
 
 app.post('/api/payments', async (req, res) => {
@@ -59,8 +78,13 @@ app.post('/api/payments', async (req, res) => {
     res.status(400).json({ error: 'Use a shop ID, optional reference, amount in cents, and card or wallet.' });
     return;
   }
-  const result = await payments.submit(input);
-  res.status(result.status === 'processing' || result.status === 'pending' ? 202 : 200).json(result);
+  if (testResetEnabled) activePayments++;
+  try {
+    const result = await payments.submit(input);
+    res.status(result.status === 'processing' || result.status === 'pending' ? 202 : 200).json(result);
+  } finally {
+    if (testResetEnabled) activePayments--;
+  }
 });
 
 app.get('/api/payments', async (_req, res) => {
@@ -106,13 +130,41 @@ app.get('/api/demo/charges', async (_req, res) => {
   res.json({ count: await bankEvents.countDocuments({ outcome: 'charged' }) });
 });
 
+async function resetTestData() {
+  await webhooks.drain();
+  await banks.drainWrites();
+  const deletes = await Promise.allSettled([
+    records.deleteMany({}), bankEvents.deleteMany({}), webhookEvents.deleteMany({}),
+  ]);
+  if (deletes.some(result => result.status === 'rejected')) throw new Error('Could not clear all test records');
+  banks.reset();
+  webhooks.mode = 'online';
+  Object.assign(operations, { insert: 0, find: 0, update: 0 });
+}
+
+if (testResetEnabled) {
+  app.post('/api/demo/reset', async (req, res) => {
+    if (!isLocalResetRequest(req) || !req.is('application/json') || req.body?.confirmed !== true) {
+      res.status(403).json({ error: 'Reset requires confirmation from the local payment console.' });
+      return;
+    }
+    if (activePayments) {
+      res.status(409).json({ error: 'Wait for payments to finish before resetting test data.' });
+      return;
+    }
+    resetting = true;
+    try {
+      await resetTestData();
+      res.json({ message: 'Test data reset successfully.' });
+    } finally {
+      resetting = false;
+    }
+  });
+}
+
 if (benchmarkEnabled) {
   app.post('/api/benchmark/reset', async (_req, res) => {
-    await webhooks.drain();
-    await Promise.all([records.deleteMany({}), bankEvents.deleteMany({}), webhookEvents.deleteMany({})]);
-    banks.reset();
-    webhooks.mode = 'online';
-    Object.assign(operations, { insert: 0, find: 0, update: 0 });
+    await resetTestData();
     res.sendStatus(204);
   });
   app.get('/api/benchmark/snapshot', async (_req, res) => {
