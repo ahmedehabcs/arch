@@ -1,0 +1,168 @@
+{
+  "before": {
+    "normal": {
+      "totalRequests": 200,
+      "concurrency": 20,
+      "uniqueLogicalPayments": 200,
+      "actualBankCharges": 200,
+      "duplicateCharges": 0,
+      "paymentRecords": 200,
+      "successfulResponses": 200,
+      "completedResponses": 200,
+      "processingResponses": 0,
+      "successfulPayments": 200,
+      "failedPayments": 0,
+      "successfulPaymentRate": 100,
+      "failovers": 0,
+      "avgMs": 30.240946333333337,
+      "p95Ms": 37.30196666666662,
+      "requestsPerSec": 557.2958497759897,
+      "commands": {
+        "insert": 200,
+        "find": 0,
+        "update": 200
+      },
+      "p95Range": [
+        28.954499999999825,
+        51.739599999999996
+      ]
+    },
+    "reliability": {
+      "totalRequests": 100,
+      "concurrency": 100,
+      "uniqueLogicalPayments": 1,
+      "actualBankCharges": 100,
+      "duplicateCharges": 99,
+      "paymentRecords": 100,
+      "successfulResponses": 100,
+      "completedResponses": 100,
+      "processingResponses": 0,
+      "successfulPayments": 100,
+      "failedPayments": 0,
+      "successfulPaymentRate": 100,
+      "failovers": 0,
+      "avgMs": 143.79690200000002,
+      "p95Ms": 172.28443333333334,
+      "requestsPerSec": 530.3353047521528,
+      "commands": {
+        "insert": 100,
+        "find": 0,
+        "update": 100
+      },
+      "p95Range": [
+        136.7817,
+        207.452
+      ]
+    },
+    "availability": {
+      "totalRequests": 200,
+      "concurrency": 20,
+      "uniqueLogicalPayments": 200,
+      "actualBankCharges": 0,
+      "duplicateCharges": 0,
+      "paymentRecords": 200,
+      "successfulResponses": 200,
+      "completedResponses": 0,
+      "processingResponses": 0,
+      "successfulPayments": 0,
+      "failedPayments": 200,
+      "successfulPaymentRate": 0,
+      "failovers": 0,
+      "avgMs": 21.741528166666665,
+      "p95Ms": 27.4049333333334,
+      "requestsPerSec": 730.3563545506801,
+      "commands": {
+        "insert": 200,
+        "find": 0,
+        "update": 200
+      },
+      "p95Range": [
+        23.197700000000168,
+        34.60030000000006
+      ]
+    }
+  },
+  "after": {
+    "normal": {
+      "totalRequests": 200,
+      "concurrency": 20,
+      "uniqueLogicalPayments": 200,
+      "actualBankCharges": 200,
+      "duplicateCharges": 0,
+      "paymentRecords": 200,
+      "successfulResponses": 200,
+      "completedResponses": 200,
+      "processingResponses": 0,
+      "successfulPayments": 200,
+      "failedPayments": 0,
+      "successfulPaymentRate": 100,
+      "failovers": 0,
+      "avgMs": 30.072190166666662,
+      "p95Ms": 37.20823333333325,
+      "requestsPerSec": 560.0489111894418,
+      "commands": {
+        "insert": 200,
+        "find": 0,
+        "update": 200
+      },
+      "p95Range": [
+        27.715999999999894,
+        53.58749999999998
+      ]
+    },
+    "reliability": {
+      "totalRequests": 100,
+      "concurrency": 100,
+      "uniqueLogicalPayments": 1,
+      "actualBankCharges": 1,
+      "duplicateCharges": 0,
+      "paymentRecords": 1,
+      "successfulResponses": 100,
+      "completedResponses": 77,
+      "processingResponses": 23,
+      "successfulPayments": 1,
+      "failedPayments": 0,
+      "successfulPaymentRate": 1,
+      "failovers": 0,
+      "avgMs": 115.16047266666665,
+      "p95Ms": 136.93323333333342,
+      "requestsPerSec": 676.4649224700894,
+      "commands": {
+        "insert": 100,
+        "find": 99,
+        "update": 1
+      },
+      "p95Range": [
+        114.26479999999992,
+        170.33630000000016
+      ]
+    },
+    "availability": {
+      "totalRequests": 200,
+      "concurrency": 20,
+      "uniqueLogicalPayments": 200,
+      "actualBankCharges": 200,
+      "duplicateCharges": 0,
+      "paymentRecords": 200,
+      "successfulResponses": 200,
+      "completedResponses": 200,
+      "processingResponses": 0,
+      "successfulPayments": 200,
+      "failedPayments": 0,
+      "successfulPaymentRate": 100,
+      "failovers": 200,
+      "avgMs": 27.08401466666667,
+      "p95Ms": 31.702699999999975,
+      "requestsPerSec": 607.7927554279639,
+      "commands": {
+        "insert": 200,
+        "find": 0,
+        "update": 200
+      },
+      "p95Range": [
+        27.88949999999977,
+        37.95730000000003
+      ]
+    }
+  }
+}

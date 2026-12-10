@@ -1,0 +1,17 @@
+Shop Payments (after) ready at http://127.0.0.1:3199 using shop_payments_after_bench
+
+AFTER | Windows 11 Pro | Node v24.15.0 | MongoDB 8.2.1
+Trial 1  normal        requests 200  success 200  failed 0  charges 200  duplicates 0  p95 53.59 ms
+Trial 1  reliability   requests 100  success 1  failed 0  charges 1  duplicates 0  p95 170.34 ms
+Trial 1  availability  requests 200  success 200  failed 0  charges 200  duplicates 0  p95 37.96 ms
+Trial 2  normal        requests 200  success 200  failed 0  charges 200  duplicates 0  p95 30.32 ms
+Trial 2  reliability   requests 100  success 1  failed 0  charges 1  duplicates 0  p95 126.20 ms
+Trial 2  availability  requests 200  success 200  failed 0  charges 200  duplicates 0  p95 27.89 ms
+Trial 3  normal        requests 200  success 200  failed 0  charges 200  duplicates 0  p95 27.72 ms
+Trial 3  reliability   requests 100  success 1  failed 0  charges 1  duplicates 0  p95 114.26 ms
+Trial 3  availability  requests 200  success 200  failed 0  charges 200  duplicates 0  p95 29.26 ms
+timeout-charged: succeeded, 1 charge(s) via atlas
+timeout-no-charge: succeeded, 1 charge(s) via delta
+timeout-unknown: pending, 0 charge(s)
+PASS: normal, duplicate, outage, timeout and 8 supplementary checks.
+Saved results/after.json

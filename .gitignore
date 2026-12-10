@@ -3,4 +3,4 @@ dist/
 .env
 __pycache__/
 *.log
-.browser-profile/
+.report-tools/
